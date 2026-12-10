@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kilis RAM - Sağlık Raporları ve Özel Eğitim Süreçleri Durum Bazlı Yönlendirme ve Çıktı Formu</title>
+<style>
+  :root {
+    --primary: #1a365d;
+    --primary-light: #2b6cb0;
+    --accent: #0f766e;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #1e293b;
+    --muted: #64748b;
+    --warning-bg: #fffbeb;
+    --warning-border: #f59e0b;
+    --warning-text: #92400e;
+    --info-bg: #eff6ff;
+    --info-border: #3b82f6;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 1050px;
+    margin: 0 auto;
+  }
+
+  /* Ekran Kontrol Paneli */
+  .control-panel {
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    padding: 24px;
+    margin-bottom: 24px;
+    border-top: 5px solid var(--primary);
+  }
+
+  .header-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+  }
+
+  .header-banner h1 {
+    font-size: 1.35rem;
+    color: var(--primary);
+  }
+
+  .header-banner p {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .badge-mevzuat {
+    background: #e0f2fe;
+    color: #0369a1;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .grid-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 768px) {
+    .grid-controls {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--primary);
+  }
+
+  select, input[type="text"], input[type="date"] {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    background: #fff;
+    color: var(--text);
+    transition: border-color 0.2s;
+  }
+
+  select:focus, input:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.15);
+  }
+
+  .role-toggle {
+    display: flex;
+    gap: 10px;
+    background: #f8fafc;
+    padding: 6px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .role-btn {
+    flex: 1;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+
+  .role-btn.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(26, 54, 93, 0.25);
+  }
+
+  .optional-fields {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    background: #f8fafc;
+    padding: 14px;
+    border-radius: 8px;
+    border: 1px dashed var(--border);
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 768px) {
+    .optional-fields {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .action-bar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+  }
+
+  .btn-print {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .btn-print:hover {
+    background: #0d625b;
+  }
+
+  .btn-copy {
+    background: #e2e8f0;
+    color: var(--text);
+  }
+
+  .btn-copy:hover {
+    background: #cbd5e1;
+  }
+
+  /* Çıktı Kağıdı (A4 Görünümü) */
+  .output-sheet {
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    padding: 36px 40px;
+    border: 1px solid #e2e8f0;
+  }
+
+  .sheet-header {
+    text-align: center;
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+  }
+
+  .sheet-header .institution {
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .sheet-header h2 {
+    font-size: 1.35rem;
+    color: var(--primary);
+    margin: 4px 0;
+  }
+
+  .sheet-header .sub-tag {
+    display: inline-block;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    padding: 3px 12px;
+    border-radius: 4px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--primary);
+    margin-top: 4px;
+  }
+
+  .meta-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+    font-size: 0.88rem;
+  }
+
+  .meta-table td {
+    border: 1px solid #cbd5e1;
+    padding: 7px 10px;
+  }
+
+  .meta-table td.label {
+    background: #f8fafc;
+    font-weight: 600;
+    color: var(--primary);
+    width: 18%;
+  }
+
+  .meta-table td.val {
+    width: 32%;
+  }
+
+  .summary-box {
+    background: var(--info-bg);
+    border-left: 4px solid var(--info-border);
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 20px;
+    font-size: 0.92rem;
+  }
+
+  .summary-box strong {
+    color: var(--primary);
+  }
+
+  .section-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--primary);
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 5px;
+    margin: 20px 0 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .steps-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .step-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background: #fcfdfe;
+  }
+
+  .step-num {
+    background: var(--primary);
+    color: #fff;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .step-content h4 {
+    font-size: 0.94rem;
+    color: var(--primary);
+    margin-bottom: 3px;
+  }
+
+  .step-content p {
+    font-size: 0.88rem;
+    color: #334155;
+  }
+
+  .actor-tag {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 4px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .actor-veli { background: #dcfce7; color: #166534; }
+  .actor-okul { background: #fef3c7; color: #92400e; }
+  .actor-hastane { background: #fee2e2; color: #991b1b; }
+  .actor-ram { background: #e0e7ff; color: #3730a3; }
+
+  .docs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 650px) {
+    .docs-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .doc-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.88rem;
+    padding: 6px 8px;
+    background: #f8fafc;
+    border-radius: 4px;
+    border: 1px solid #e2e8f0;
+  }
+
+  .checkbox-box {
+    width: 15px;
+    height: 15px;
+    border: 1.5px solid var(--primary);
+    border-radius: 3px;
+    display: inline-block;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+
+  .warning-box {
+    background: var(--warning-bg);
+    border: 1px solid #fcd34d;
+    border-left: 4px solid var(--warning-border);
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-top: 18px;
+    font-size: 0.87rem;
+    color: var(--warning-text);
+  }
+
+  .warning-box ul {
+    margin-left: 18px;
+    margin-top: 5px;
+  }
+
+  .warning-box li {
+    margin-bottom: 3px;
+  }
+
+  .law-box {
+    margin-top: 14px;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    color: #475569;
+  }
+
+  .signature-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+    margin-top: 28px;
+    padding-top: 14px;
+    border-top: 1px dashed #cbd5e1;
+    text-align: center;
+    font-size: 0.84rem;
+    color: #334155;
+  }
+
+  .sig-box {
+    min-height: 65px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #1e293b;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 999;
+  }
+
+  .toast.show {
+    opacity: 1;
+  }
+
+  /* Yazdırma (Print / PDF) Ayarları */
+  @media print {
+    body {
+      background: #fff;
+      padding: 0;
+      margin: 0;
+    }
+    .control-panel, .toast {
+      display: none !important;
+    }
+    .container {
+      max-width: 100%;
+      width: 100%;
+    }
+    .output-sheet {
+      box-shadow: none;
+      border: none;
+      padding: 0;
+      margin: 0;
+    }
+    .step-item, .warning-box, .law-box, .signature-row {
+      break-inside: avoid;
+    }
+    @page {
+      size: A4 portrait;
+      margin: 14mm 15mm;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Kontrol Paneli -->
+  <div class="control-panel">
+    <div class="header-banner">
+      <div>
+        <h1>Sağlık Raporu ve Özel Eğitim Süreçleri Yönlendirme Sistemi</h1>
+        <p>Rapor durumunu seçin; veli veya öğretmen/okul için adım adım işlem rehberi ve yazdırılabilir A4 çıktı anında oluşsun.</p>
+      </div>
+      <span class="badge-mevzuat">Kilis RAM Bilgilendirme & Mevzuat Rehberi</span>
+    </div>
+
+    <div class="grid-controls">
+      <div class="form-group">
+        <label for="scenarioSelect">1. Rapor / Başvuru Durumunu Seçiniz:</label>
+        <select id="scenarioSelect" onchange="renderOutput()">
+          <option value="ilk_basvuru">1. İlk Kez Özel Eğitim Değerlendirme Başvurusu (ÇÖZGER / Sağlık Raporu ile)</option>
+          <option value="destek_yenileme">2. Destek Eğitim (Rehabilitasyon) Raporu Yenileme Süreci</option>
+          <option value="kademe_uyarisi">3. e-Okul "RAM Rapor Kademesi Farklıdır" Uyarısı ve Kademe Geçişi</option>
+          <option value="tani_kaldirma">4. Özel Eğitim Tanısının Kaldırılması (Eğitsel ve Tıbbi Süreç)</option>
+          <option value="madde_13a">5. Geçmiş Tıbbi Tanının Yeniden Değerlendirilmesi (4 Temmuz 2026 - Madde 13/A)</option>
+          <option value="rapor_itiraz">6. Sağlık Raporuna İtiraz ve Hakem Hastane Süreci (30 Gün Kuralı)</option>
+          <option value="evde_egitim">7. Evde Eğitim Hizmeti Başvurusu (3 Hekimli Kurul Raporu - Md. 14)</option>
+          <option value="okul_oncesi_uzatma">8. Okul Öncesi Eğitim Süresinin 1 Yıl Uzatılması (Tek Hekim Raporu - Md. 34/5)</option>
+          <option value="onsekiz_yas">9. 18 Yaş Geçişi (ÇÖZGER'den Erişkin Engellilik Raporuna Geçiş)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>2. Çıktı Hedef Kitlesi (Görünüm Modu):</label>
+        <div class="role-toggle">
+          <button type="button" class="role-btn active" id="btnBoth" onclick="setRole('both')">Veli + Okul Ortak Rehber</button>
+          <button type="button" class="role-btn" id="btnVeli" onclick="setRole('veli')">Sadece Veli Bilgilendirme</button>
+          <button type="button" class="role-btn" id="btnOkul" onclick="setRole('okul')">Öğretmen / Okul İdaresi</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="optional-fields">
+      <div class="form-group">
+        <label for="inpOkul">Okul Adı (İsteğe Bağlı):</label>
+        <input type="text" id="inpOkul" placeholder="Örn: ... Ortaokulu" oninput="updateMeta()">
+      </div>
+      <div class="form-group">
+        <label for="inpOgrenci">Öğrenci Adı Soyadı:</label>
+        <input type="text" id="inpOgrenci" placeholder="Boş bırakılabilir" oninput="updateMeta()">
+      </div>
+      <div class="form-group">
+        <label for="inpVeli">Veli / Vasi Adı Soyadı:</label>
+        <input type="text" id="inpVeli" placeholder="Boş bırakılabilir" oninput="updateMeta()">
+      </div>
+      <div class="form-group">
+        <label for="inpTarih">Tarih:</label>
+        <input type="date" id="inpTarih" onchange="updateMeta()">
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button type="button" class="btn btn-copy" onclick="copyText()">📋 Metni Panoya Kopyala</button>
+      <button type="button" class="btn btn-print" onclick="window.print()">🖨️ Doğrudan Yazdır / PDF Kaydet</button>
+    </div>
+  </div>
+
+  <!-- Doğrudan Çıktı Sayfası -->
+  <div class="output-sheet" id="outputSheet">
+    <div class="sheet-header">
+      <div class="institution">T.C. MİLLÎ EĞİTİM BAKANLIĞI — REHBERLİK VE ARAŞTIRMA MERKEZİ YÖNLENDİRME REHBERİ</div>
+      <h2 id="outTitle">Başlık</h2>
+      <span class="sub-tag" id="outRoleTag">Veli ve Okul Rehberlik Servisi / Öğretmen Süreç Takip Formu</span>
+    </div>
+
+    <table class="meta-table">
+      <tr>
+        <td class="label">Okul / Kurum:</td>
+        <td class="val" id="metaOkul">............................................................</td>
+        <td class="label">Düzenleme Tarihi:</td>
+        <td class="val" id="metaTarih">.... / .... / 2026</td>
+      </tr>
+      <tr>
+        <td class="label">Öğrenci Adı Soyadı:</td>
+        <td class="val" id="metaOgrenci">............................................................</td>
+        <td class="label">Veli / Vasi:</td>
+        <td class="val" id="metaVeli">............................................................</td>
+      </tr>
+    </table>
+
+    <div class="summary-box" id="outSummary"></div>
+
+    <div class="section-title">📌 ADIM ADIM İŞLEM VE YÖNLENDİRME SÜRECİ</div>
+    <ul class="steps-list" id="outSteps"></ul>
+
+    <div class="section-title" id="docsTitle">📂 HAZIRLANMASI / BULUNDURULMASI GEREKEN EVRAKLAR</div>
+    <div class="docs-grid" id="outDocs"></div>
+
+    <div class="warning-box" id="outWarnings"></div>
+
+    <div class="law-box" id="outLaw"></div>
+
+    <div class="signature-row">
+      <div class="sig-box">
+        <strong>Bilgilendirmeyi Yapan</strong>
+        <span>Psikolojik Danışman / Sınıf Öğretmeni<br>İmza</span>
+      </div>
+      <div class="sig-box">
+        <strong>Bilgilendirilen Veli / Vasi</strong>
+        <span>Okudum, elden teslim aldım.<br>Ad Soyad / İmza</span>
+      </div>
+      <div class="sig-box">
+        <strong>Okul İdaresi Onayı</strong>
+        <span>Okul Müdürü / Müdür Yardımcısı<br>Mühür - İmza</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Metin panoya kopyalandı!</div>
+
+<script>
+  let currentRole = 'both';
+
+  const scenarios = {
+    ilk_basvuru: {
+      title: "İlk Kez Özel Eğitim Değerlendirme Başvurusu Süreci",
+      summary: "<strong>Temel İlke:</strong> Hastaneden alınan sağlık raporu (ÇÖZGER, Tek Hekim veya Sağlık Kurulu Raporu) tek başına özel eğitim veya kaynaştırma/bütünleştirme kararı vermez. Tıbbi değerlendirme Sağlık Bakanlığına bağlı yetkili hastanelerce, eğitsel değerlendirme ve yönlendirme kararı ise Rehberlik ve Araştırma Merkezi (RAM) tarafından yapılır.",
+      steps: [
+        {
+          role: "okul",
+          actor: "Okul / Öğretmen",
+          actorClass: "actor-okul",
+          title: "Öğrencinin Gözlemlenmesi ve Bireysel Destek Çalışmaları",
+          desc: "Sınıf/ders öğretmeni öğrencinin akademik ve gelişimsel durumunu gözlemler, sınıf içi uyarlamalar yapar ve durumu okul rehberlik servisine (psikolojik danışmana) bildirir."
+        },
+        {
+          role: "okul",
+          actor: "Okul Rehberlik Servisi",
+          actorClass: "actor-okul",
+          title: "Veli Görüşmesi ve Eğitsel Değerlendirme İstek Formu",
+          desc: "Veli bilgilendirilerek onayı alınır. Okul psikolojik danışmanı/rehber öğretmeni (yoksa okul müdürlüğü) MEBBİS üzerinden 'Eğitsel Değerlendirme İstek Formu'nu doldurur ve okul müdürlüğü onaylar."
+        },
+        {
+          role: "veli",
+          actor: "Veli / Hastane",
+          actorClass: "actor-hastane",
+          title: "Varsa Sağlık Raporunun Temin Edilmesi",
+          desc: "Öğrencinin özel gereksinimini veya sağlık durumunu gösteren bir raporu yoksa, veli yetkili sağlık kuruluşuna (devlet/üniversite hastanesi) başvurarak ÇÖZGER veya ilgili sağlık raporunu alır. (Özel eğitim ve rehabilitasyon merkezinde destek eğitim alabilmesi için ÇÖZGER / Sağlık Kurulu Raporu zorunludur.)"
+        },
+        {
+          role: "veli",
+          actor: "Veli / Vasi",
+          actorClass: "actor-veli",
+          title: "e-Devlet Üzerinden RAM Randevusu Alınması",
+          desc: "Veli veya vasi, kendi e-Devlet şifresi ile https://ramdevu.meb.gov.tr adresine giriş yaparak Kilis Rehberlik ve Araştırma Merkezinden eğitsel değerlendirme randevusu alır."
+        },
+        {
+          role: "veli",
+          actor: "Veli ve Öğrenci",
+          actorClass: "actor-ram",
+          title: "Randevu Günü RAM Değerlendirmesine Katılım",
+          desc: "Randevu gün ve saatinde veli, öğrenci ile birlikte gerekli belgeleri (kimlikler, biyometrik fotoğraf, öğrenci belgesi, varsa sağlık raporu) hazır bulundurarak RAM'a müracaat eder."
+        },
+        {
+          role: "okul",
+          actor: "RAM & Okul",
+          actorClass: "actor-ram",
+          title: "Kurul Kararı ve BEP Sürecinin Başlatılması",
+          desc: "RAM Özel Eğitim Değerlendirme Kurulu Raporu ve İl/İlçe Özel Eğitim Hizmetleri Kurulu yerleştirme kararı sonrasında okulda Bireyselleştirilmiş Eğitim Programı (BEP) hazırlanarak uygulanır."
+        }
+      ],
+      docs: [
+        "Öğrenci ve Veli T.C. Kimlik Kartları (Aslı ve Fotokopileri)",
+        "Öğrenciye ait 1 adet güncel Biyometrik Fotoğraf",
+        "Varsa Sağlık Kurulu Raporu / ÇÖZGER (Destek eğitim için zorunludur)",
+        "Islak imzalı/mühürlü veya e-Devlet barkodlu güncel Öğrenci Belgesi",
+        "Okul tarafından MEBBİS'ten onaylanmış Eğitsel Değerlendirme İstek Formu",
+        "Özel Durumlarda: Boşanmış ailelerde Velayet Belgesi, vasi ise Vasi Tayin Kararı, koruyucu aile ise Koruyucu Aile Belgesi"
+      ],
+      warnings: [
+        "<strong>Tek Hekim Raporu Sınırı:</strong> Tek hekim tarafından düzenlenen Durum Bildirir Sağlık Raporu eğitsel değerlendirmeyi destekler ancak tek başına kaynaştırma, destek eğitim odası, evde eğitim veya rehabilitasyon desteği hakkı sağlamaz.",
+        "<strong>Zorunluluk:</strong> 5580 sayılı Kanun kapsamında açılan özel eğitim ve rehabilitasyon merkezlerinde destek eğitim alabilmek için ilgili sağlık kurulu raporu (18 yaş altı ÇÖZGER, 18 yaş üstü Erişkin Engellilik Raporu) mutlaka zorunludur."
+      ],
+      law: "<strong>Yasal Dayanak:</strong> MEB Özel Eğitim Hizmetleri Yönetmeliği (Madde 7, 8, 43, 44, 45); Çocuklar İçin Özel Gereksinim Değerlendirmesi Hakkında Yönetmelik; 5580 sayılı Özel Öğretim Kurumları Kanunu."
+    },
+
+    destek_yenileme: {
+      title: "Destek Eğitim (Rehabilitasyon) Raporu Yenileme Süreci",
+      summary: "<strong>Süreç Özeti:</strong> Öğrencinin özel eğitim ve rehabilitasyon merkezinden aldığı destek eğitim süresinin bitimine yakın, eğitsel değerlendirmenin yenilenmesi ve güncel sağlık kurulu raporunun ibraz edilmesi gerekir.",
+      steps: [
+        {
+          role: "veli",
+          actor: "Veli / Hastane",
+          actorClass: "actor-hastane",
+          title: "Sağlık Kurulu Raporunun Süre Kontrolü ve Yenilenmesi",
+          desc: "Mevcut ÇÖZGER veya Erişkin Engellilik Raporu süreli ise ve süresi dolmuşsa/dolmak üzereyse yetkili hastaneden güncel sağlık kurulu raporu alınır. Rapor 'Sürekli' ibareli ise mevcut rapor geçerliliğini korur."
+        },
+        {
+          role: "okul",
+          actor: "Rehabilitasyon Merkezi & Okul",
+          actorClass: "actor-okul",
+          title: "Dönem Sonu Eğitim Değerlendirme Raporu ve İstek Formu",
+          desc: "Öğrencinin devam ettiği özel eğitim ve rehabilitasyon merkezi tarafından 'Dönem Sonu Eğitim Değerlendirme Raporu' hazırlanır (hem sistem üzerinden RAM'a işlenir hem ıslak imzalı/mühürlü hazırlanır). Örgün eğitime devam eden öğrenciler için okul rehberlik servisi MEBBİS üzerinden Eğitsel Değerlendirme İstek Formu doldurur."
+        },
+        {
+          role: "veli",
+          actor: "Veli / Vasi",
+          actorClass: "actor-veli",
+          title: "e-Devlet Üzerinden RAM Randevusu Alınması",
+          desc: "Veli/vasi e-Devlet şifresiyle https://ramdevu.meb.gov.tr adresinden Kilis RAM için rapor yenileme randevusu alır."
+        },
+        {
+          role: "veli",
+          actor: "Veli & Öğrenci",
+          actorClass: "actor-ram",
+          title: "Evraklarla Birlikte RAM Başvurusu",
+          desc: "Randevu günü veli ve öğrenci; güncel sağlık kurulu raporu, mühürlü/imzalı Dönem Sonu Eğitim Değerlendirme Raporu, öğrenci belgesi ve kimliklerle RAM'a gider."
+        }
+      ],
+      docs: [
+        "Güncel Sağlık Kurulu Raporu (ÇÖZGER / Erişkin Engellilik Raporu - Zorunludur)",
+        "Dönem Sonu Eğitim Değerlendirme Raporu (Hem elden mühürlü/imzalı teslim edilmeli hem sistemden RAM'a işlenmelidir)",
+        "Öğrenci ve Veli T.C. Kimlik Kartları (Aslı ve Fotokopileri)",
+        "Öğrenciye ait 1 adet Biyometrik Fotoğraf",
+        "Güncel Öğrenci Belgesi (Okuldan veya e-Devlet barkodlu)",
+        "Okul çağındaki öğrenciler için MEBBİS'ten gönderilmiş Eğitsel Değerlendirme İstek Formu"
+      ],
+      warnings: [
+        "<strong>Eksik Evrak Uyarısı:</strong> Dönem Sonu Eğitim Değerlendirme Raporu rehabilitasyon merkezi tarafından sisteme işlenmemiş veya elden mühürlü/imzalı getirilmemişse yenileme işlemi tamamlanamaz.",
+        "<strong>18 Yaş Sınırı:</strong> Öğrenci 18 yaşını doldurduysa ÇÖZGER geçerliliğini yitirir; 3 ay içinde Erişkinler İçin Engellilik Sağlık Kurulu Raporu başvurusu yapılmalıdır."
+      ],
+      law: "<strong>Yasal Dayanak:</strong> MEB Özel Eğitim Hizmetleri Yönetmeliği (Madde 7, 8); 5580 sayılı Özel Öğretim Kurumları Kanunu."
+    },
+
+    kademe_uyarisi: {
+      title: "e-Okul 'RAM Rapor Kademesi Farklıdır' Uyarısı ve Kademe Geçiş İşlemleri",
+      summary: "<strong>Durum Tanımı:</strong> Öğrencinin ilkokuldan ortaokula veya ortaokuldan liseye geçmesi gibi kademe değişikliklerinde e-Okul sisteminde <em>'RAM Rapor Kademesi Farklı e-Okul Kademesi Farklıdır. RAM'a Başvurunuz'</em> uyarısı oluşur. Süreç okul yönetimi ve rehberlik servisince takip edilir.",
+      steps: [
+        {
+          role: "okul",
+          actor: "Okul Yönetimi & Rehberlik Servisi",
+          actorClass: "actor-okul",
+          title: "Öğrencinin Tespiti ve Veli ile İletişim",
+          desc: "Okul yönetimi ve psikolojik danışman, kademe geçişi yapan özel eğitim veya tam zamanlı kaynaştırma öğrencilerini tespit eder ve öğrenci velisi/vasisi ile görüşür."
+        },
+        {
+          role: "veli",
+          actor: "Veli & Okul Kontrolü",
+          actorClass: "actor-veli",
+          title: "Mevcut Sağlık Raporunun Süre Kontrolü (Kritik Ayrım)",
+          desc: "Öğrencinin önceden alınmış Tam Teşekküllü Sağlık Kurulu Raporu, ÇÖZGER, 3 Hekimli veya Tek Hekimli Raporunun süresi kontrol edilir. Süresi geçmiş rapor varsa veliden yetkili sağlık kuruluşundan güncel rapor temin etmesi istenir."
+        },
+        {
+          role: "veli",
+          actor: "Veli / Vasi",
+          actorClass: "actor-veli",
+          title: "Yeniden Rapor Almak İstemeyen veya Engel Kalmadığını Düşünen Veliler",
+          desc: "<strong>(1-a)</strong> Daha önce RAM tarafından eğitsel değerlendirme yapılmış olup veli/vasi talebi doğrultusunda belirtilen sağlık raporlarını yeniden almak istemeyen öğrenciler için sağlık raporu yenileme zorunlu tutulmaz.<br><strong>(1-b)</strong> Öğrencinin mevcut sağlık durumunda rapor gerektiren bir engel bulunmadığı düşünülüyorsa, önceden alınmış raporun kaldırılması/iptali için veli yetkili sağlık kuruluşuna başvurur (okul veya RAM tıbbi raporu kaldıramaz)."
+        },
+        {
+          role: "okul",
+          actor: "Okul Rehberlik Servisi & İdare",
+          actorClass: "actor-okul",
+          title: "MEBBİS Eğitsel Değerlendirme İstek Formu ve Öğrenci Belgesi",
+          desc: "Güncel sağlık raporu temin edildikten (veya rapor yenilenmeyecekse durum netleştikten) sonra okul rehber öğretmeni/psikolojik danışmanı MEBBİS üzerinden Eğitsel Değerlendirme İstek Formunu doldurur ve okul müdürlüğü onaylar. Veliye güncel öğrenci belgesi verilir."
+        },
+        {
+          role: "veli",
+          actor: "Veli & Öğrenci",
+          actorClass: "actor-ram",
+          title: "e-Devlet Randevusu ve Kilis RAM Başvurusu",
+          desc: "Veli/vasi e-Devlet şifresiyle https://ramdevu.meb.gov.tr adresinden Kilis RAM için randevu alır. Randevu günü öğrenciyle birlikte güncel sağlık raporları (varsa) ve öğrenci belgesiyle RAM'a başvurur."
+        }
+      ],
+      docs: [
+        "Güncel Öğrenci Belgesi (Okul müdürlüğünden veya e-Devlet barkodlu)",
+        "MEBBİS üzerinden onaylanmış Eğitsel Değerlendirme İstek Formu",
+        "Varsa güncel Sağlık Kurulu Raporu / ÇÖZGER (Süresi geçmişse yenilenmiş hali)",
+        "Öğrenci ve Veli T.C. Kimlik Kartları (Aslı ve Fotokopileri)",
+        "Öğrenciye ait 1 adet Biyometrik Fotoğraf"
+      ],
+      warnings: [
+        "<strong>Zamanlama Uyarısı:</strong> Yıllık kademe geçişleri normal şartlarda Ağustos ayında planlanır; ancak e-Okul uyarısı yıl içinde görüldüğünde beklenmeden süreç başlatılmalıdır.",
+        "<strong>Yetki Sınırı:</strong> Okul veya RAM geçmiş sağlık raporunu sistemden kaldıramaz; tıbbi raporun kaldırılması veya tanının yeniden değerlendirilmesi yalnızca yetkili sağlık kuruluşu tarafından yapılır."
+      ],
+      law: "<strong>Yasal Dayanak:</strong> MEB Özel Eğitim Hizmetleri Yönetmeliği Madde 7 (eğitsel değerlendirme ve tanılama), Madde 8 (başvuru belgeleri), Madde 9/1-a ve 9/1-ç (kademeler arası geçişlerde değerlendirme ve okul yönetiminin RAM'a yönlendirme işlemleri)."
+    },
+
+    tani_kaldirma: {
+      title: "Özel Eğitim Tanısının Kaldırılması Süreci",
+      summary: "<strong>Temel Kural:</strong> Hastane tarafından düzenlenen tıbbi tanı ile RAM tarafından yapılan eğitsel tanılama birbirinden farklıdır. RAM, hastane raporundaki tıbbi tanıyı doğrudan kaldıramaz. Özel eğitim tanısının kaldırılması için önce varsa tıbbi rapor süreci hastanede, ardından eğitsel değerlendirme süreci RAM'da yürütülür.",
+      steps: [
+        {
+          role: "veli",
+          actor: "Veli / Vasi",
+          actorClass: "actor-veli",
+          title: "1. Adım: Veli Başvurusu",
+          desc: "Veli, öğrencinin artık özel eğitim ihtiyacı bulunmadığı gerekçesiyle mevcut özel eğitim tanısının yeniden değerlendirilmesi ve kaldırılması talebiyle okuluna ve Kilis Rehberlik ve Araştırma Merkezine başvurur."
+        },
+        {
+          role: "okul",
+          actor: "Okul Rehberlik Servisi",
+          actorClass: "actor-okul",
+          title: "2. Adım: Okul Tarafından Hazırlanacak Belgeler",
+          desc: "Aktif örgün eğitim hayatı devam eden öğrencilerin okul rehberlik servisi tarafından MEBBİS üzerinden 'Eğitsel Değerlendirme İstek Formu' hazırlanır ve okul müdürlüğünce onaylanır. Öğrenci belgesi düzenlenir."
+        },
+        {
+          role: "veli",
+          actor: "Veli / Yetkili Hastane",
+          actorClass: "actor-hastane",
+          title: "3. Adım: Sağlık Raporlarının Yeniden Düzenlenmesi (Varsa)",
+          desc: "Mevcut şartlarda tanısı kaldırılacak bireyin ÇÖZGER, Erişkin Engellilik Raporu, Tek Hekim veya 3 Hekimli/Heyet Durum Bildirir Sağlık Raporu bulunuyorsa, öncelikle ilgili hastaneye başvurularak mevcut rapordaki tanının kaldırılması / güncel durum bildirir rapor alınması işlemi tamamlanmalıdır."
+        },
+        {
+          role: "veli",
+          actor: "Veli / RAM",
+          actorClass: "actor-ram",
+          title: "4. Adım: RAM Randevusu ve Yeniden Eğitsel Değerlendirme",
+          desc: "Hastane işlemleri tamamlandıktan sonra veli https://ramdevu.meb.gov.tr adresinden randevu alarak evraklarla RAM'a gelir. RAM öğrenciyi yeniden eğitsel değerlendirmeye alır; gelişim özellikleri, akademik performansı ve günlük yaşam becerileri incelenir."
+        },
+        {
+          role: "okul",
+          actor: "RAM & İl/İlçe Kurulu & Okul",
+          actorClass: "actor-ram",
+          title: "5. Adım: Kurul Kararı ve e-Okul İşlemleri",
+          desc: "RAM Özel Eğitim Değerlendirme Kurulu öğrencinin özel eğitim ihtiyacının sona erdiğine karar verirse rapor onaylanır. İl/İlçe Özel Eğitim Hizmetleri Kurulu tarafından yerleştirme kararının kaldırılması işlemi yapılır ve okulda e-Okul kayıtları güncellenir."
+        }
+      ],
+      docs: [
+        "Velinin Tanı Kaldırma / Yeniden Değerlendirme Talebi",
+        "Hastaneden alınan yeni Durum Bildirir Sağlık Kurulu Raporu (Mevcut sağlık raporundaki tanının güncel durumda bulunmadığını gösteren rapor)",
+        "Okul rehberlik servisince hazırlanan Eğitsel Değerlendirme İstek Formu (MEBBİS onaylı)",
+        "Güncel Öğrenci Belgesi",
+        "Öğrenci ve Veli T.C. Kimlik Kartları (Aslı ve Fotokopileri)"
+      ],
+      warnings: [
+        "<strong>İki Aşamalı Zorunluluk:</strong> Bireyin sistemde kayıtlı aktif bir sağlık kurulu raporu (ÇÖZGER vb.) dururken yalnızca RAM'a başvurarak tıbbi raporun silinmesi mümkün değildir; önce yetkili sağlık kurulundan yeni rapor alınmalıdır.",
+        "<strong>Tarihsel Kayıt Notu:</strong> Yeni rapor alınması eski raporun geçmiş kaydının otomatik silinmesi anlamına gelmez; ancak güncel sağlık durumu esas alınarak sonraki işlemlerde eski tanı tek başına esas alınmaz."
+      ],
+      law: "<strong>Yasal Dayanak:</strong> MEB Özel Eğitim Hizmetleri Yönetmeliği (Madde 7, 8, 40, 42, 43, 44, 45); Kişisel Sağlık Verileri Hakkında Yönetmelik Madde 13/A."
+    },
+
+    madde_13a: {
+      title: "Geçmiş Tıbbi Tanının Yeniden Değerlendirilmesi (4 Temmuz 2026 - Madde 13/A)",
+      summary: "<strong>Mevzuat Yeniliği (RG: 04.07.2026 / 33300):</strong> Kişisel Sağlık Verileri Hakkında Yönetmeliğe eklenen <strong>13/A maddesi</strong> uyarınca; geçmişte konulmuş tıbbi tanılar, kişinin güncel sağlık durumu esas alınarak yeniden değerlendirilebilir. Güncel durumda tanının bulunmadığı sağlık kurulu raporuyla belgelenirse, eski tanı eğitim, istihdam veya iş başvurularında tek başına esas alınmaz.",
+      steps: [
+        {
+          role: "veli",
+          actor: "Başvuru Sahibi / Veli",
+          actorClass: "actor-veli",
+          title: "1. Adım: İlk Tanının Hangi Makam Tarafından Konulduğunun Tespiti",
+          desc: "e-Nabız veya mevcut raporlar üzerinden geçmiş tanının 'Tek Hekim', 'Üç Hekimli Sağlık Kurulu' ya da 'Tam Teşekküllü Sağlık Kurulu' tarafından konulup konulmadığı kontrol edilir."
+        },
+        {
+          role: "veli",
+          actor: "Yetkili Sağlık Kurulu",
+          actorClass: "actor-hastane",
+          title: "2. Adım: Kademeli Yetkili Sağlık Kuruluna Başvuru (Madde 13/A Kuralı)",
+          desc: "• İlk tanı <strong>Tek Hekim</strong> tarafından konulmuşsa → Yeniden değerlendirme sadece <strong>Üç Hekimli Sağlık Kurulu</strong> tarafından yapılır.<br>• İlk tanı <strong>Üç Hekimli Kurul</strong> tarafından konulmuşsa → Yeniden değerlendirme sadece <strong>Tam Teşekküllü Sağlık Kurulu</strong> tarafından yapılır.<br>• İlk tanı <strong>Tam Teşekküllü Kurul</strong> tarafından konulmuşsa → Yeniden değerlendirme yine <strong>Tam Teşekküllü Sağlık Kurulu</strong> tarafından yapılır."
+        },
+        {
+          role: "veli",
+          actor: "Sağlık Kurulu",
+          actorClass: "actor-hastane",
+          title: "3. Adım: Güncel Durum Bildirir Sağlık Kurulu Raporunun Düzenlenmesi",
+          desc: "Yetkili sağlık kurulu kişinin güncel sağlık durumunu muayene ve tetkiklerle değerlendirir. Geçmişteki tanının güncel durumda bulunmadığı belirlenirse yeni 'Durum Bildirir Sağlık Kurulu Raporu' düzenlenir."
+        },
+        {
+          role: "okul",
+          actor: "RAM & Kurumlar",
+          actorClass: "actor-ram",
+          title: "4. Adım: Eğitim ve Diğer Kurumsal İşlemlerde Yeni Raporun Esas Alınması",
+          desc: "Eğitimle ilgili bir süreç söz konusuysa yeni raporla RAM'a başvurulur; RAM güncel eğitim ihtiyacını değerlendirir ve İl/İlçe Özel Eğitim Hizmetleri Kurulu gerekli yerleştirme/kaldırma işlemini yapar. İş başvuruları ve diğer resmi işlemlerde de artık yeni rapor esas alınır."
+        }
+      ],
+      docs: [
+        "Geçmiş tanıya ait belge veya e-Nabız kayıt bilgisi",
+        "T.C. Kimlik Kartı (18 yaş altı için veli/vasi kimliği ile birlikte)",
+        "Yetkili Sağlık Kurulu Başvuru Dilekçesi (Madde 13/A kapsamında güncel sağlık durumunun değerlendirilmesi talebi)",
+        "Eğitim süreci varsa: Okuldan alınacak Öğrenci Belgesi ve Eğitsel Değerlendirme İstek Formu"
+      ],
+      warnings: [
+        "<strong>Tek Hekim Raporu Geçersizdir:</strong> Geçmişte konulmuş bir tanının kaldırılması veya yeniden değerlendirilmesi için tek hekimden alınan rapor geçerli değildir; mutlaka yönetmelikteki kademeye uygun kurula başvurulmalıdır.",
+        "<strong>Arşiv Kaydı Uyarısı:</strong> Bu düzenleme geçmiş sağlık kaydının sistemden tamamen silinmesi anlamına gelmez; ancak hukuki ve idari işlemlerde eski tanının tek başına aleyhe kullanılmasını engeller ve yeni raporu esas kılar."
+      ],
+      law: "<strong>Yasal Dayanak:</strong> 4 Temmuz 2026 tarihli ve 33300 sayılı Resmî Gazete'de yayımlanan Kişisel Sağlık Verileri Hakkında Yönetmelikte Değişiklik Yapılmasına Dair Yönetmelik — Madde 13/A; Sağlık Raporları Usul ve Esasları Hakkında Yönerge."
+    },
+
+    rapor_itiraz: {
+      title: "Sağlık Raporuna İtiraz ve Hakem Hastane Süreci",
+      summary: "<strong>Yetki Hatırlatması:</strong> RAM veya İl/İlçe Özel Eğitim Hizmetleri Kurulu, sağlık raporlarına itiraz mercii değildir ve sağlık raporunu iptal edemez. Sağlık raporuna itirazlar Sağlık Bakanlığı mevzuatı kapsamında <strong>İl Sağlık Müdürlüğüne</strong> yapılır.",
+      steps: [
+        {
+          role: "veli",
+          actor: "Veli / Birey",
+          actorClass: "actor-veli",
+          title: "1. Adım: 30 Günlük İtiraz Süresi İçinde İl Sağlık Müdürlüğüne Başvuru",
+          desc: "ÇÖZGER, Erişkin Engellilik Raporu veya Durum Bildirir Sağlık Kurulu Raporuna bireysel itirazlar, raporun teslim/tebliğ tarihinden itibaren <strong>30 gün içinde</strong> dilekçe ile İl Sağlık Müdürlüğüne yapılır. (Kurumsal itirazlar yazılı ve gerekçeli yapılır, 30 gün süre aranmaz.)"
+        },
+        {
+          role: "veli",
+          actor: "İl Sağlık Müdürlüğü & Hastane",
+          actorClass: "actor-hastane",
+          title: "2. Adım: Farklı Yetkili Sağlık Kuruluşuna Sevk",
+          desc: "İl Sağlık Müdürlüğü başvuruyu inceleyerek kişiyi ilk raporu düzenleyen hastaneden farklı, yetkili bir sağlık kuruluşuna ikinci değerlendirme için sevk eder."
+        },
+        {
+          role: "veli",
+          actor: "Hakem Hastane",
+          actorClass: "actor-hastane",
+          title: "3. Adım: Raporların Farklı Çıkması Halinde Hakem Hastane Süreci",
+          desc: "İkinci hastanenin verdiği rapor ile ilk rapor birbiriyle uyumluysa karar kesinleşir. İki rapor arasında çelişki/fark varsa İl Sağlık Müdürlüğü kişiyi <strong>Hakem Hastaneye</strong> sevk eder. Hakem hastanenin verdiği karar kesindir."
+        },
+        {
+          role: "okul",
+          actor: "Okul & RAM",
+          actorClass: "actor-ram",
+          title: "4. Adım: Kesinleşen Raporun RAM'a Sunulması",
+          desc: "İtiraz süreci sonunda kesinleşen güncel rapor veli tarafından RAM'a sunulur; eğitsel değerlendirme ve planlama bu rapor doğrultusunda yürütülür."
+        }
+      ],
+      docs: [
+        "İtiraz Edilen Sağlık Raporunun Aslı veya Onaylı Örneği",
+        "İl Sağlık Müdürlüğüne Hitaben Yazılmış İtiraz Dilekçesi",
+        "Başvuru Sahibi ve (18 yaş altı ise) Veli/Vasi T.C. Kimlik Kartları",
+        "Varsa Vasi Kararı veya Velayet Belgesi"
+      ],
+      warnings: [
+        "<strong>30 Gün Süre Sınırı:</strong> Teslimden itibaren 30 gün geçirilirse itiraz hakkı düşer; bu durumda ancak engel/sağlık durumunda değişiklik (iyileşme veya ağırlaşma) olduğu belgelenerek yeniden değerlendirme istenebilir.",
+        "<strong>6 Ay Bekleme Kuralı:</strong> Erişkin engellilik raporunda ve ÇÖZGER'de aynı alanda yeni rapor başvurusu en az 6 ay sonra yapılabilir.",
+        "<strong>Tek Hekim İptali Ayrımı:</strong> Tek hekim raporunun 'sistem üzerinden iptali' ile tıbbi tanının yeniden değerlendirilmesi aynı şey değildir; tanının kaldırılması için 3 hekimli kurul değerlendirmesi gerekir."
+      ],
+      law: "<strong>Yasal Dayanak:</strong> Sağlık Raporları Yönetmeliği (19.05.2026, RG: 33258) Madde 10, 11; Çocuklar İçin Özel Gereksinim Değerlendirmesi Hakkında Yönetmelik Madde 10, 11, 12; Erişkinler İçin Engellilik Değerlendirmesi Hakkında Yönetmelik Madde 10, 11, 12."
+    },
+
+    evde_egitim: {
+      title: "Evde Eğitim Hizmetinden Yararlanma Süreci (Madde 14)",
+      summary: "<strong>Mevzuat Şartı:</strong> Zorunlu öğrenim çağındaki özel eğitim ihtiyacı olan öğrencinin, sağlık problemi nedeniyle <strong>en az 12 hafta</strong> örgün eğitim kurumlarından yararlanamayacağı veya okula devam etmesinin sağlığı açısından risk oluşturacağı <strong>en az 3 uzman hekimli sağlık kurulu raporu</strong> ile belgelenmelidir.",
+      steps: [
+        {
+          role: "veli",
+          actor: "Veli / Hastane",
+          actorClass: "actor-hastane",
+          title: "1. Adım: 3 Uzman Hekimli Durum Bildirir Sağlık Kurulu Raporu Alınması",
+          desc: "Veli/vasi yetkili sağlık kuruluşundan randevu alır. En az biri ilgili uzmanlık dalından olmak üzere <strong>üç uzman hekim</strong> tarafından düzenlenen ve öğrencinin en az 12 hafta okula devam edemeyeceğini / sağlık riski taşıdığını açıkça belirten <em>Durum Bildirir Sağlık Kurulu Raporu</em> alınır."
+        },
+        {
+          role: "okul",
+          actor: "Okul İdaresi & Rehberlik Servisi",
+          actorClass: "actor-okul",
+          title: "2. Adım: Öğrenci Belgesi ve Eğitsel Değerlendirme İstek Formu",
+          desc: "Öğrencinin kayıtlı olduğu okuldan veya e-Devlet üzerinden güncel öğrenci belgesi alınır. Okulun rehberlik servisi (yoksa okul müdürlüğü) 'Eğitsel Değerlendirme İstek Formu'nu hazırlar ve okul müdürlüğü MEBBİS üzerinden onaylar."
+        },
+        {
+          role: "veli",
+          actor: "Veli / Vasi",
+          actorClass: "actor-veli",
+          title: "3. Adım: Biyometrik Fotoğraf, Yazılı Talep ve RAM Randevusu",
+          desc: "Güncel tarihli 1 adet biyometrik fotoğraf temin edilir. Veli e-Devlet şifresiyle https://ramdevu.meb.gov.tr adresinden Kilis RAM için randevu alır ve evde eğitim yazılı talebini hazırlar."
+        },
+        {
+          role: "veli",
+          actor: "Veli & RAM",
+          actorClass: "actor-ram",
+          title: "4. Adım: RAM Eğitsel Değerlendirmesi",
+          desc: "Randevu gün ve saatinde veli/vasi (ve mümkünse öğrenci) belgelerle birlikte RAM'a gelir. RAM Özel Eğitim Değerlendirme Kurulu raporu düzenler."
+        },
+        {
+          role: "okul",
+          actor: "İl/İlçe Özel Eğitim Hizmetleri Kurulu & Okul",
+          actorClass: "actor-okul",
+          title: "5. Adım: Kurul Planlaması ve Haftalık Ders Programı",
+          desc: "İl/İlçe Özel Eğitim Hizmetleri Kurulu evde eğitim planlamasını yapar. Haftalık asgari ders saati; ilköğretim ve özel eğitim programlarında <strong>10 saat</strong>, diğer ortaöğretim programlarında <strong>16 saat</strong> olarak planlanır."
+        }
+      ],
+      docs: [
+        "En az 3 uzman hekimli Durum Bildirir Sağlık Kurulu Raporu (En az 12 hafta okula devam edemeyeceği ibareli)",
+        "Velinin Evde Eğitim Hizmeti Yazılı Talebi / Dilekçesi",
+        "Güncel Öğrenci Belgesi (Okuldan veya e-Devlet barkodlu)",
+        "Okul tarafından MEBBİS üzerinden onaylanmış Eğitsel Değerlendirme İstek Formu",
+        "Güncel tarihli 1 adet Biyometrik Fotoğraf",
+        "Öğrenci ve Veli T.C. Kimlik Kartları (Aslı ve Fotokopileri)"
+      ],
+      warnings: [
+        "<strong>Tek Hekim Raporu Geçersizdir:</strong> Evde eğitim hizmeti için tek hekim raporu kabul edilmez; mutlaka en az üç uzman hekim imzalı Sağlık Kurulu Raporu gereklidir.",
+        "<strong>Otomatik Hak Değildir:</strong> Sağlık kurulu raporu tek başına evde eğitim kararı değildir; RAM değerlendirmesi ve İl/İlçe Özel Eğitim Hizmetleri Kurulu planlaması şarttır. Rapor genellikle 1 yıl geçerlidir.",
+        "<strong>Maddi Hak Ayrımı:</strong> 3 hekimli durum bildirir rapor; engelli aylığı, vergi indirimi veya ÖTV muafiyeti gibi mali haklar kazandırmaz."
+      ],
+      law: "<strong>Yasal Dayanak:</strong> MEB Özel Eğitim Hizmetleri Yönetmeliği Madde 14 (evde eğitim şartları ve haftalık ders planlaması), Madde 8; MEB Özel Eğitim ve Rehberlik Hizmetleri Genel Müdürlüğü 27.05.2025 tarihli Evde Eğitim Hizmetleri Kılavuzu; Sağlık Raporları Yönetmeliği Madde 10."
+    },
+
+    okul_oncesi_uzatma: {
+      title: "Okul Öncesi Eğitim Süresinin 1 Yıl Uzatılması İşlemleri (Madde 34/5)",
+      summary: "<strong>Mevzuat Kuralı:</strong> Özel eğitim ihtiyacı olan birey kapsamında değerlendirilen ve kayıtların yapıldığı yılın Eylül ayı sonu itibarıyla <strong>68 ayı tamamlamış, 79 aydan gün almamış</strong> (72-77 aylık) çocukların okul öncesi eğitim süresi, gerekli kurul kararlarıyla 1 yıl uzatılabilir.",
+      steps: [
+        {
+          role: "okul",
+          actor: "Okul Öncesi Öğretmeni & Rehberlik Servisi",
+          actorClass: "actor-okul",
+          title: "1. Adım: Yaş Kriteri Kontrolü ve Gözlem Paylaşımı",
+          desc: "Çocuğun Eylül ayı sonu itibarıyla 68-78 aylık (79 aydan gün almamış) olduğu kontrol edilir. Öğretmen ve okul rehberlik servisi çocuğun ilkokula hazırbulunuşluk durumunu veliyle değerlendirir."
+        },
+        {
+          role: "veli",
+          actor: "Veli / Vasi",
+          actorClass: "actor-veli",
+          title: "2. Adım: Veli Başvurusu ve Eğitsel İstek Formu",
+          desc: "Veli okul müdürlüğüne başvurur. Okul rehberlik servisi (yoksa okul müdürlüğü) MEBBİS üzerinden Eğitsel Değerlendirme İstek Formunu hazırlar ve onaylar."
+        },
+        {
+          role: "veli",
+          actor: "Veli / Devlet Hastanesi",
+          actorClass: "actor-hastane",
+          title: "3. Adım: Durum Bildirir Tek Hekim Sağlık Raporu Alınması",
+          desc: "Veli yetkili devlet hastanesine başvurarak çocuğun gelişimsel/sağlık durumu nedeniyle ilkokula başlamaya hazır olmadığını gösteren <em>'Durum Bildirir Tek Hekim Sağlık Raporu'</em> alır."
+        },
+        {
+          role: "veli",
+          actor: "Veli & RAM",
+          actorClass: "actor-ram",
+          title: "4. Adım: RAM Randevusu ve Özel Eğitim Değerlendirme Kurulu Raporu",
+          desc: "Veli e-Devlet üzerinden https://ramdevu.meb.gov.tr adresinden Kilis RAM randevusu alır. RAM yaptığı eğitsel değerlendirme sonucunda çocuğun okul öncesi eğitime 1 yıl daha devam etmesinin uygun olduğuna ilişkin <em>Özel Eğitim Değerlendirme Kurulu Raporu</em> düzenler."
+        },
+        {
+          role: "okul",
+          actor: "İl/İlçe Kurulu & Okul Müdürlüğü",
+          actorClass: "actor-okul",
+          title: "5. Adım: İl/İlçe Özel Eğitim Hizmetleri Kurulu Kararı ve e-Okul Kaydı",
+          desc: "İl/İlçe Özel Eğitim Hizmetleri Kurulu okul öncesi eğitime devam ve yerleştirme kararını verir. Okul müdürlüğü bu karar doğrultusunda kayıt ve e-Okul işlemlerini tamamlar."
+        }
+      ],
+      docs: [
+        "Durum Bildirir Tek Hekim Sağlık Raporu (Devlet hastanesinden alınmış, ilkokula hazır olmadığını belirten rapor)",
+        "Velinin Okul Öncesi Eğitim Süresinin Uzatılması Talebi / Dilekçesi",
+        "MEBBİS üzerinden onaylanmış Eğitsel Değerlendirme İstek Formu",
+        "Güncel Öğrenci Belgesi",
+        "Öğrenci ve Veli T.C. Kimlik Kartları (Aslı ve Fotokopileri)",
+        "Öğrenciye ait 1 adet Biyometrik Fotoğraf"
+      ],
+      warnings: [
+        "<strong>Tek Başına Yeterli Olmayan Belgeler:</strong> Uzatma kararı yalnızca veli dilekçesi veya yalnızca öğretmen görüşü ile verilmez; tek hekim raporu da tek başına yeterli değildir. Karar, RAM değerlendirmesi ve İl/İlçe Özel Eğitim Hizmetleri Kurulu kararı ile kesinleşir.",
+        "<strong>Ay Sınırı:</strong> Kayıt yılının Eylül ayı sonu itibarıyla 79 aydan gün almış çocuklar için okul öncesi eğitim süresi uzatması yapılamaz."
+      ],
+      law: "<strong>Yasal Dayanak:</strong> MEB Özel Eğitim Hizmetleri Yönetmeliği Madde 34/5, Madde 9, Madde 30; MEB Okul Öncesi Eğitim ve İlköğretim Kurumları Yönetmeliği Madde 11."
+    },
+
+    onsekiz_yas: {
+      title: "18 Yaş Geçişi: ÇÖZGER'den Erişkin Engellilik Raporuna Geçiş Süreci",
+      summary: "<strong>Kritik Kural:</strong> Çocuklar İçin Özel Gereksinim Raporu (ÇÖZGER), birey <strong>18 yaşını doldurduğu gün geçerliliğini yitirir</strong>. Destek eğitim, sosyal yardım, engelli aylığı veya diğer haklarda kesinti yaşanmaması için <strong>3 ay içinde</strong> erişkin raporu başvurusu yapılmalıdır.",
+      steps: [
+        {
+          role: "veli",
+          actor: "Birey / Veli / Vasi",
+          actorClass: "actor-hastane",
+          title: "1. Adım: 18 Yaşın Dolmasını Takiben 3 Ay İçinde Hastane Başvurusu",
+          desc: "Birey 18 yaşını doldurduğunda, en geç 3 ay içinde yetkili sağlık kuruluşuna başvurularak <em>'Erişkinler İçin Engellilik Sağlık Kurulu Raporu'</em> talep edilir."
+        },
+        {
+          role: "veli",
+          actor: "Yetkili Sağlık Kurulu",
+          actorClass: "actor-hastane",
+          title: "2. Adım: Branş Muayeneleri ve Sağlık Kurulu Değerlendirmesi",
+          desc: "En az 7 daimi üyeden (ilgili branş uzmanlarından) oluşan Engellilik Sağlık Kurulu tarafından muayeneler yapılır; kişinin fonksiyon kayıpları ve engel oranı (%) belirlenir. Erişkin raporu 18 yaş tarihinden itibaren geçerli sayılır."
+        },
+        {
+          role: "okul",
+          actor: "Okul / Rehabilitasyon Merkezi & RAM",
+          actorClass: "actor-ram",
+          title: "3. Adım: Eğitim ve Destek Eğitim Süreçlerinin Güncellenmesi",
+          desc: "Lise öğrenimi veya rehabilitasyon merkezinde destek eğitim süreci devam ediyorsa, yeni alınan Erişkin Engellilik Sağlık Kurulu Raporu ile e-Devlet üzerinden https://ramdevu.meb.gov.tr adresinden randevu alınarak RAM eğitsel değerlendirmesi yenilenir."
+        },
+        {
+          role: "veli",
+          actor: "İlgili Kurumlar",
+          actorClass: "actor-veli",
+          title: "4. Adım: Sosyal Haklar ve Diğer Başvurular",
+          desc: "Rapor tek başına bütün hakları otomatik sağlamaz; engelli aylığı, evde bakım yardımı, istihdam (EKPSS) veya vergi indirimi gibi işlemler için ilgili kurumlara (Aile ve Sosyal Hizmetler İl Müdürlüğü, SGK vb.) ayrıca başvuru yapılır."
+        }
+      ],
+      docs: [
+        "18 Yaşını Doldurmuş Bireyin T.C. Kimlik Kartı (Vasi varsa Vasi Tayin Kararı)",
+        "Erişkinler İçin Engellilik Sağlık Kurulu Raporu",
+        "Örgün eğitime devam ediyorsa güncel Öğrenci Belgesi ve Eğitsel Değerlendirme İstek Formu",
+        "Destek eğitim alıyorsa Dönem Sonu Eğitim Değerlendirme Raporu",
+        "1 adet Biyometrik Fotoğraf"
+      ],
+      warnings: [
+        "<strong>3 Ay Süre Sınırı:</strong> 18 yaşından itibaren 3 ay içinde başvuru yapılmaması halinde mevcut destek eğitim ve sosyal yardım ödemelerinde kesinti yaşanabilir.",
+        "<strong>İtiraz Hakkı:</strong> Düzenlenen erişkin raporuna karşı teslimden itibaren 30 gün içinde İl Sağlık Müdürlüğüne itiraz edilebilir; itirazda son merci Hakem Hastanedir."
+      ],
+      law: "<strong>Yasal Dayanak:</strong> Erişkinler İçin Engellilik Değerlendirmesi Hakkında Yönetmelik (20.02.2019, RG: 30692) Madde 1-15; 5378 sayılı Engelliler Hakkında Kanun; 2022 sayılı Kanun; MEB Özel Eğitim Hizmetleri Yönetmeliği Madde 7, 8."
+    }
+  };
+
+  // Bugünün tarihini varsayılan olarak ayarla
+  window.addEventListener('DOMContentLoaded', () => {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('inpTarih').value = today;
+    updateMeta();
+    renderOutput();
+  });
+
+  function setRole(role) {
+    currentRole = role;
+    document.getElementById('btnBoth').classList.toggle('active', role === 'both');
+    document.getElementById('btnVeli').classList.toggle('active', role === 'veli');
+    document.getElementById('btnOkul').classList.toggle('active', role === 'okul');
+    renderOutput();
+  }
+
+  function updateMeta() {
+    const okul = document.getElementById('inpOkul').value.trim();
+    const ogrenci = document.getElementById('inpOgrenci').value.trim();
+    const veli = document.getElementById('inpVeli').value.trim();
+    const tarihVal = document.getElementById('inpTarih').value;
+
+    document.getElementById('metaOkul').textContent = okul || "............................................................";
+    document.getElementById('metaOgrenci').textContent = ogrenci || "............................................................";
+    document.getElementById('metaVeli').textContent = veli || "............................................................";
+
+    if (tarihVal) {
+      const parts = tarihVal.split('-');
+      document.getElementById('metaTarih').textContent = `${parts[2]} / ${parts[1]} / ${parts[0]}`;
+    } else {
+      document.getElementById('metaTarih').textContent = ".... / .... / 2026";
+    }
+  }
+
+  function renderOutput() {
+    const key = document.getElementById('scenarioSelect').value;
+    const data = scenarios[key];
+
+    document.getElementById('outTitle').textContent = data.title;
+
+    const roleLabels = {
+      both: "Veli ve Öğretmen / Okul Rehberlik Servisi Ortak Süreç Yönlendirme Çıktısı",
+      veli: "Veli / Vasi Bilgilendirme ve Adım Adım Başvuru Rehberi",
+      okul: "Öğretmen / Okul İdaresi ve Rehberlik Servisi İşlem Takip Çıktısı"
+    };
+    document.getElementById('outRoleTag').textContent = roleLabels[currentRole];
+    document.getElementById('outSummary').innerHTML = data.summary;
+
+    // Adımları filtrele ve oluştur
+    const stepsContainer = document.getElementById('outSteps');
+    stepsContainer.innerHTML = "";
+
+    const filteredSteps = data.steps.filter(s => {
+      if (currentRole === 'both') return true;
+      return s.role === currentRole;
+    });
+
+    filteredSteps.forEach((step, index) => {
+      const li = document.createElement('li');
+      li.className = 'step-item';
+      li.innerHTML = `
+        <div class="step-num">${index + 1}</div>
+        <div class="step-content">
+          <h4>${step.title} <span class="actor-tag ${step.actorClass}">${step.actor}</span></h4>
+          <p>${step.desc}</p>
+        </div>
+      `;
+      stepsContainer.appendChild(li);
+    });
+
+    // Evrak listesi
+    const docsContainer = document.getElementById('outDocs');
+    docsContainer.innerHTML = "";
+    data.docs.forEach(doc => {
+      const div = document.createElement('div');
+      div.className = 'doc-check';
+      div.innerHTML = `<span class="checkbox-box"></span><span>${doc}</span>`;
+      docsContainer.appendChild(div);
+    });
+
+    // Kritik uyarılar
+    const warnContainer = document.getElementById('outWarnings');
+    let warnHtml = `<strong>⚠️ ÖNEMLİ HUKUKİ VE UYGULAMA UYARILARI:</strong><ul>`;
+    data.warnings.forEach(w => {
+      warnHtml += `<li>${w}</li>`;
+    });
+    warnHtml += `</ul>`;
+    warnContainer.innerHTML = warnHtml;
+
+    // Yasal dayanak
+    document.getElementById('outLaw').innerHTML = data.law;
+  }
+
+  function copyText() {
+    const key = document.getElementById('scenarioSelect').value;
+    const data = scenarios[key];
+    const okul = document.getElementById('metaOkul').textContent;
+    const ogrenci = document.getElementById('metaOgrenci').textContent;
+    const veli = document.getElementById('metaVeli').textContent;
+    const tarih = document.getElementById('metaTarih').textContent;
+
+    let text = `T.C. MİLLÎ EĞİTİM BAKANLIĞI - REHBERLİK VE ARAŞTIRMA MERKEZİ YÖNLENDİRME REHBERİ
+`;
+    text += `${data.title.toUpperCase()}
+`;
+    text += `Tarih: ${tarih} | Okul: ${okul} | Öğrenci: ${ogrenci} | Veli: ${veli}
+`;
+    text += `------------------------------------------------------------
+
+`;
+
+    const filteredSteps = data.steps.filter(s => currentRole === 'both' ? true : s.role === currentRole);
+    text += `ADIM ADIM SÜREÇ:
+`;
+    filteredSteps.forEach((s, i) => {
+      const cleanDesc = s.desc.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      text += `${i + 1}. [${s.actor}] ${s.title}: ${cleanDesc}
+`;
+    });
+
+    text += `
+GEREKLİ EVRAKLAR:
+`;
+    data.docs.forEach(d => {
+      text += `[ ] ${d}
+`;
+    });
+
+    text += `
+ÖNEMLİ UYARILAR:
+`;
+    data.warnings.forEach(w => {
+      const cleanW = w.replace(/<[^>]*>/g, '');
+      text += `- ${cleanW}
+`;
+    });
+
+    navigator.clipboard.writeText(text).then(() => {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    });
+  }
+</script>
+</body>
+</html>
